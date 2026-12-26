@@ -1401,7 +1401,11 @@ impl TryFrom<Parsed> for Timestamp {
     fn try_from(parsed: Parsed) -> Result<Self, Self::Error> {
         // Fast path for when we have a timestamp.
         if let Some(timestamp) = parsed.unix_timestamp_nanos() {
-            return Ok(Self::from_nanoseconds(timestamp)?);
+            let mut value = Self::from_nanoseconds(timestamp)?;
+            if let Some(subsecond) = parsed.subsecond() {
+                value = value.replace_nanosecond(subsecond)?;
+            }
+            return Ok(value);
         }
         // If that's not the case, fall back to a `UtcDateTime` and its parsing.
         if let Ok(dt) = UtcDateTime::try_from(parsed) {

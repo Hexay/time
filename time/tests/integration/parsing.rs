@@ -1951,6 +1951,12 @@ fn parse_with_defaults_timestamp_success(
     );
 }
 
+#[test]
+fn parse_timestamp_with_subsecond() {
+    let format = fd!("[unix_timestamp].[subsecond]");
+    assert_eq!(Timestamp::parse("5.25", &format), Ok(timestamp!(5.25)));
+}
+
 #[rstest]
 #[case(fd!("[month]-[day]"), b"01-15", Parsed::new())]
 fn parse_with_defaults_timestamp_insufficient_information(
